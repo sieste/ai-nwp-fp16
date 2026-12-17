@@ -10,7 +10,8 @@ duration. Needs the GPU to itself.
 
     .venv/bin/python -m nwpprec.benchmark --model pangu
 
-Results are merged into data/results/benchmark.json.
+Results are merged into data/results/benchmark.json, or the file given
+with --out.
 """
 
 import argparse
@@ -19,6 +20,7 @@ import json
 import subprocess
 import threading
 import time
+from pathlib import Path
 
 import torch
 
@@ -88,8 +90,9 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", required=True, choices=forecast.MODELS)
     p.add_argument("--precisions", nargs="+", default=["fp32", "bf16", "fp16"])
+    p.add_argument("--out", type=Path, default=RESULTS / "benchmark.json")
     a = p.parse_args()
-    path = RESULTS / "benchmark.json"
+    path = a.out
     results = json.loads(path.read_text()) if path.exists() else {}
     # imported here, not first inside bench: earth2studio keeps the frames of
     # its failed optional imports alive, which would keep that call's model

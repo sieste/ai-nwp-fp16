@@ -1,37 +1,31 @@
-\section{Supplementary figure}
-\label{sec:appendix-figures}
+\appendix[A]
+\appendixtitle{Model skill in fp32 and model components}
+\appendixlabel{A}{sec:appendix-figures}
 
-\skim{UK/Europe model skill.} Figure~\ref{fig:model-skill-uk} is the UK/Europe counterpart of Figure~\ref{fig:model-skill}.
+\skim{fp32 skill: Aurora (deterministic) best at day 1, Pangu-Weather level by day 10; FourCastNet and SFNO least accurate beyond a few days.}
+In fp32, Aurora's deterministic checkpoint is the most accurate model at
+day 1, Pangu-Weather is level with it by day 10, and FourCastNet and SFNO
+are the least accurate from day 5 on (Fig.~\ref{fig:model-skill}). FastNet
+is among the least skillful models at day 1 but second or third by day
+10, probably because interpolation from its 1$^\circ$ grid cannot restore
+the small-scale detail that matters most at short lead times. A few of
+FourCastNet's fp32 forecasts of 2\,m temperature blow up by day 10
+(section~\ref{sec:results-fp16}). Table~\ref{tab:components} lists the
+components of each model.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{model_comparison_rmse_uk_europe}
-\caption{As Figure~\ref{fig:model-skill}, for the UK/Europe region:
-fp32 forecast skill of the models studied, mean RMSE against ERA5 vs.\
-lead time.}
-\label{fig:model-skill-uk}
+\includegraphics[width=\textwidth]{model_comparison_rmse_global}
+\caption{fp32 forecast skill of the five models (Aurora: deterministic checkpoint): mean global RMSE against ERA5 at daily lead times, 52 initializations in 2024, all models verified on the regular 0.25$^\circ$ grid (FastNet's forecasts linearly interpolated from its O96 grid). Shading: $\pm$1 standard error across dates. Wind: the two components
+instead of the wind speed verified elsewhere.}
+\label{fig:model-skill}
 \end{figure}
 
-\section{bf16 compared with fp16}
-\label{sec:appendix-bf16}
+\input{tables/components}
 
-\skim{Converted as a whole, Aurora loses much of its skill in bf16.}
-Figure~\ref{fig:rmse-grid-naive} shows the RMSE of Aurora's bf16 forecasts
-when the whole model is converted, so that it also holds its state in bf16
-in physical units (\S\ref{sec:results-state}), compared with the bf16
-network with the state in fp32. The whole-model conversion raises the
-RMSE by 19--167\%, the bf16 network alone by at most 25\%.
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=\textwidth]{aurora_bf16_whole_global}
-\caption{Mean global RMSE against ERA5 of Aurora's fp32 forecasts, of its
-forecasts with the network in bf16 and the state in fp32, and of its
-forecasts with the whole model converted with
-\texttt{model.to(torch.bfloat16)}, which also rounds the state in physical
-units; 52 dates in 2024.}
-\label{fig:rmse-grid-naive}
-\end{figure}
+\appendix[B]
+\appendixtitle{bf16 compared with fp16}
+\appendixlabel{B}{sec:appendix-bf16}
 
 \input{tables/bf16}
 
@@ -40,13 +34,14 @@ Table~\ref{tab:bf16} compares the change in global RMSE with the
 network in bf16 and in fp16, the state in fp32 in both, on the 52 dates.
 For every model, the bf16 penalty exceeds the fp16 change at almost
 every lead time, by one to two orders of magnitude for Aurora and
-FourCastNet. FourCastNet's bf16 forecasts degrade widely by day 10: its
+FourCastNet. FourCastNet's bf16 forecasts degrade widely by day 10. Its
 2t error is more than twice that of fp32 on 21 of the 52 dates. Where
-bf16 does better than fp32, the differences are small and, except for
-FastNet's msl at day 10 ($-2.0\%$), not significant.
+bf16 does better than fp32, the differences are small and not
+significant, except for FastNet's msl at day 10 ($-2.0\%$).
 
-\section{Minimum detectable effect}
-\label{sec:appendix-mde}
+\appendix[C]
+\appendixtitle{Minimum detectable effect}
+\appendixlabel{C}{sec:appendix-mde}
 
 \skim{The minimum detectable effect adds a margin for power to the significance threshold.}
 Let $d_i$ be the fp16 RMSE minus the fp32 RMSE on date $i$, with mean
@@ -70,9 +65,115 @@ For $N=52$, $t_{0.975,51}=2.008$ and $t_{0.8,51}=0.849$, so that
 $\delta\approx0.40\,s$; Table~\ref{tab:power} gives $\delta$ as a percentage
 of the fp32 RMSE.
 
-Equation~\eqref{eq:mde} treats $\bar d$ as following a $t$ distribution
-shifted by $\delta$, whereas the test statistic strictly follows a
-noncentral $t$ distribution. For $N=52$ the exact calculation gives the
-same value of $\delta$ to within 0.1\%. Like the test itself, the
-calculation assumes that the $d_i$ are independent between dates, and it
-treats the observed $s$ as the true standard deviation.
+For $N=52$, the exact calculation with the noncentral $t$ distribution
+gives the same $\delta$ to within 0.1\%. Like the test itself, the
+calculation assumes independent $d_i$ and treats the observed $s$ as the
+true standard deviation.
+
+\appendix[D]
+\appendixtitle{Simple 8-bit quantization}
+\appendixlabel{D}{sec:appendix-eightbit}
+
+\skim{Integer and 8-bit formats need calibration and were not pursued for speed.}
+Quantization to integers (int8, int4) represents values as integers
+multiplied by a scale shared by a tensor, a channel or a group of values,
+chosen from calibration data after training or learned during training
+\citep{jacob2018quantization, nagel2021white}. \citet{bhattacharya2026ptq}
+applied such methods, including ones developed for language models
+\citep{xiao2022smoothquant, lin2023awq}, to two AI weather models. 8-bit
+floating-point formats (fp8) also need scaling \citep{micikevicius2022fp8}.
+We test only the accuracy of the simplest form of 8-bit quantization
+(section~\ref{sec:results-8bit}).
+
+\skim{8-bit weights: weight-only int8 and fp8, with the network computing in 16 bits.}
+We simulate 8-bit quantization inside the fp16 network, with the state in
+fp32, on the 13 sensitivity dates over 10 days. With 8-bit weights, every
+weight of a matrix product (linear and convolution layers, and the
+spectral filters of FourCastNet and SFNO) is rounded to int8 (symmetric,
+127 levels) or fp8 (e4m3) with one scale per output channel, and the
+network computes in fp16. With 8-bit inputs as well, the inputs of every
+linear and convolution layer are rounded to int8 with one scale per token
+or to fp8 with one scale per tensor. Biases, normalization layers,
+embeddings and Pangu-Weather's position-dependent attention bias (91\% of
+its parameters) stay in fp16. Rounding is to nearest, without calibration
+or the treatment of outliers developed for language models
+\citep{dettmers2022llmint8, xiao2022smoothquant, lin2023awq}. This
+reproduces the accuracy of 8-bit inference, not its speed or memory.
+
+\input{tables/eightbit}
+
+\skim{Simple 8-bit quantization costs one to several orders of magnitude more skill than fp16.}
+Table~\ref{tab:eightbit} gives the changes summarized in
+section~\ref{sec:results-8bit}. fp8 weights, with only three mantissa
+bits, cost more than int8 weights, and FourCastNet's forecasts with int8
+weights and inputs become unstable by day 10. By day 10, the 8-bit
+forecasts depart from the fp32 forecasts by half the fp32 error or more,
+and in most configurations by about the whole error, against 3--40\% for
+fp16.
+
+\skim{FastNet shows why: a single input with large weights sets most of the int8 scales of its first layer.}
+FastNet shows one reason. Its z500 error more than doubles with int8
+weights, more than with fp8 weights. Applying int8 to one layer at a time
+locates almost the whole effect in the first layer of its encoder, which
+maps the 86 features of each grid-to-mesh edge to the network's width.
+One of the 86 inputs has weights about 75 times larger than a typical
+input. With one scale per output channel, it sets the int8 steps in most
+channels, and about a third of the layer's weights are rounded to zero;
+fp8, whose steps are relative to each value, keeps them. Per-input or
+block scaling, the outlier methods developed for language models
+\citep{dettmers2022llmint8, xiao2022smoothquant} or quantization-aware
+fine-tuning may make 8-bit inference usable for these models.
+
+\appendix[E]
+\appendixtitle{Case studies}
+\appendixlabel{E}{sec:appendix-cases}
+
+\skim{Storm tracks: four named storms of 2024 tracked by their pressure minimum.}
+We track four named storms of 2024 whose initialization is one of the 52
+dates: the extratropical storms Isha (20 January 00\,UTC;
+\citealp{metoffice2024isha}) and Kathleen (5 April 18\,UTC;
+\citealp{metoffice2024kathleen}), and the hurricanes Beryl (1 July
+00\,UTC; \citealp{beven2025beryl}) and Milton (7 October 00\,UTC;
+\citealp{beven2025milton}). From its ERA5 position, each storm is followed
+every 6 hours (Pangu-Weather: 24 hours) by the minimum of msl within
+700\,km (extratropical) or 400\,km (tropical) of its previous position.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{storm_tracks_fp16}
+\caption{Tracks of the storms Isha, Kathleen, Beryl and Milton (rows) in
+ERA5 (black) and in the fp32 (solid) and fp16 (dashed) forecasts of each
+model (columns), followed from the ERA5 position at the first tracked
+lead time. Pangu-Weather's tracks have 24-hour steps.}
+\label{fig:storm-tracks}
+\end{figure}
+
+\skim{For the four named storms, fp16 and fp32 tracks and intensities agree closely.}
+The fp16 and fp32 tracks and intensities agree closely
+(Fig.~\ref{fig:storm-tracks}). The mean position error changes by at most
+3\,km per storm for Pangu-Weather, Aurora and SFNO, and by up to 34\,km
+for FastNet and FourCastNet, in either direction. The mean
+central-pressure error changes by at most 0.7\,hPa. These differences are
+much smaller than the forecasts' mean position errors against ERA5
+(60--430\,km).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{location_london_2024-01-20_00}
+\caption{Forecasts for London (mean over the $3\times3$ grid points
+nearest to its center; for FastNet, over the six its interpolated fields
+cover) from 20 January 2024 00\,UTC, through Storms Isha (minimum on
+22 January, day 2) and Jocelyn (24 January, day 4): mean sea-level
+pressure, 10\,m wind speed and 2\,m temperature in ERA5 (black) and in the
+fp32 (solid) and fp16 (dashed) forecasts of each model (rows).
+Pangu-Weather's forecasts have 24-hour steps.}
+\label{fig:location-series}
+\end{figure}
+
+\skim{At a single location, fp16 and fp32 forecasts are nearly indistinguishable for five days and then drift apart.}
+Figure~\ref{fig:location-series} shows a forecast for London through two
+storms in quick succession, Isha and Jocelyn. All models capture both lows
+in fp16 as in fp32. Up to day 5, fp16 and fp32 differ by at most
+0.5\,hPa in msl. From day 6, they drift apart by up to 2.8\,hPa in
+FastNet, FourCastNet and Aurora, less than their mean fp32 errors
+(3.7--5.5\,hPa).

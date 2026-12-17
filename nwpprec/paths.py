@@ -13,6 +13,6 @@ CHECKPOINTS = Path(os.environ.get("NWPPREC_CHECKPOINTS", ROOT / "checkpoints"))
 DATA = Path(os.environ.get("NWPPREC_DATA", ROOT / "data"))
 ERA5 = DATA / "inputs" / "era5"  # one surface and one pressure-level file per day
 RESULTS = DATA / "results"
-FIGURES = ROOT / "figures"
+FIGURES = ROOT / "tex" / "figures"
 TABLES = ROOT / "tex" / "tables"
 THIRD_PARTY = ROOT / "third_party"  # pangu-pytorch (not installable with pip)

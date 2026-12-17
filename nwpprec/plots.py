@@ -233,9 +233,9 @@ def eightbit_table(days=(1, 5, 10), variables=("z500", "2t")) -> None:
     sub = " & ".join(" & ".join(f"d{d}" for d in days) for _ in variables)
     tex = "\n".join([
         r"\begin{table}[tbp]", r"\centering", r"\scriptsize", r"\setlength{\tabcolsep}{3pt}",
-        r"\caption{Change in global RMSE (\%) relative to fp32 of the fp16 network and of 8-bit quantisation "
+        r"\caption{Change in global RMSE (\%) relative to fp32 of the fp16 network and of 8-bit quantization "
         r"simulated inside it (weights only, or weights and the inputs of every linear and convolution layer; "
-        r"\S\ref{sec:methods-further}), on the 13 sensitivity dates. Bold: significant at the 5\% level "
+        r"Appendix~\ref{sec:appendix-eightbit}), on the 13 sensitivity dates. Bold: significant at the 5\% level "
         r"(paired $t$-test).}",
         r"\label{tab:eightbit}", r"\begin{tabular}{ll" + "r" * (len(variables) * len(days)) + "}", r"\toprule",
         f" & & {head} \\\\", f"Model & Configuration & {sub} \\\\", r"\midrule",
@@ -317,34 +317,6 @@ def band_change(other: str = "fp16", days=(1, 5, 10)) -> None:
     axes[0, 0].legend(fontsize=7, frameon=False)
     fig.tight_layout()
     fig.savefig(FIGURES / f"{other}_bands.png", dpi=200)
-    plt.close(fig)
-
-
-def whole_model_figure(model: str = "aurora", area: str = "global") -> None:
-    """RMSE against ERA5 vs lead time of the fp32 forecasts, of the network in
-    bf16 with the state in fp32, and of the whole model converted to bf16
-    (nwpprec.state whole bf16 --score); one panel per variable."""
-    runs = {"fp32": ("fp32", "black", "-"), "bf16, state in fp32": ("bf16", "#0072B2", "-"),
-            "bf16, whole model": ("bf16-whole", "#D55E00", "--")}
-    data = {label: scores(model, tag) for label, (tag, _, _) in runs.items()}
-    if any(d is None for d in data.values()):
-        return
-    fig, axes = plt.subplots(1, len(VARS), figsize=(13, 2.9))
-    for ax, var in zip(axes, VARS):
-        for label, (_, colour, style) in runs.items():
-            s = data[label]
-            leads = leads_of(s)
-            ax.plot(np.array(leads) / 24, [np.mean(s[(var, ld, area)]["rmse"]) for ld in leads], color=colour,
-                    linestyle=style, marker="o", markersize=2.5, linewidth=1.2, label=label)
-        ax.set_title(f"{var} ({UNITS[var]})", fontsize=9)
-        ax.set_xlabel("lead time (days)", fontsize=8)
-        ax.set_ylim(bottom=0)
-        ax.tick_params(labelsize=7)
-        ax.grid(color="0.92", linewidth=0.5)
-    axes[0].set_ylabel(f"RMSE, {AREA_NAMES[area]}", fontsize=8)
-    axes[0].legend(fontsize=7, frameon=False)
-    fig.tight_layout()
-    fig.savefig(FIGURES / f"{model}_bf16_whole_{area}.png", dpi=200)
     plt.close(fig)
 
 
@@ -636,7 +608,7 @@ def location_series(loc: str = "london", date: str = "2024-01-20", hour: str = "
 
 
 def model_skill(area: str = "global") -> None:
-    """Figure 1: fp32 RMSE against ERA5 vs lead time (daily), one panel per
+    """fp32 RMSE against ERA5 vs lead time (daily), one panel per
     variable, one line per model, shading +-1 standard error across dates."""
     variables = ("2t", "msl", "10u", "10v", "z500", "t850")
     style = {"aurora": ("#2F6FD0", "o"), "pangu": ("#E2653A", "D"), "fourcastnet": ("#1BA672", "^"),
@@ -722,8 +694,8 @@ def ensemble_figure(other: str = "fp16", area: str = "global") -> None:
 
 def cost_table() -> None:
     """LaTeX table of time per step, time and energy per 10-day forecast and
-    peak memory in fp32 and fp16, from data/results/benchmark.json; the
-    largest bf16 - fp16 differences are given in the caption."""
+    peak memory in fp32 and fp16, from data/results/benchmark.json; prints
+    the largest bf16 - fp16 differences."""
     import json
     path = RESULTS / "benchmark.json"
     if not path.exists():
@@ -747,20 +719,34 @@ def cost_table() -> None:
         rows.append(r"\midrule")
     tex = "\n".join([
         r"\begin{table}[tbp]", r"\centering", r"\small",
-        r"\caption{Inference cost on one RTX 5080: mean time per model step (first step of each forecast untimed, "
+        r"\caption{Inference cost: mean time per model step (first step of each forecast excluded, "
         r"at least 60\,s of timed steps; FourCastNet, FastNet, SFNO and Aurora step 6\,h, Pangu-Weather 24\,h), speed-up over "
         r"fp32, time for a 10-day forecast, peak allocated GPU memory, and energy for a 10-day forecast (mean GPU power "
-        r"within the timed steps, sampled every 50\,ms, times their duration). fp16: network in fp16, state in fp32. With the "
-        rf"network in bf16 instead, time per step, peak memory and energy differ from fp16 by at most "
-        rf"{100 * diff['s_per_step']:.0f}\%, {100 * diff['peak_gb']:.0f}\% and {100 * diff['kj_per_10_days']:.1f}\%.}}",
+        r"within the timed steps, sampled every 50\,ms, times their duration). fp16: network in fp16, state in fp32.}",
         r"\label{tab:benchmark}", r"\begin{tabular}{llrrrrr}", r"\toprule",
         r"Model & Precision & s/step & speed-up & s/10\,d & GB & Wh/10\,d \\", r"\midrule",
         *rows[:-1], r"\bottomrule", r"\end{tabular}\\[2pt]",
         r"{\scriptsize $^\dagger$~In fp32, Aurora fits in 16\,GB only with its backbone weights streamed from CPU "
         r"memory one block at a time. This slows its fp32 runs and keeps their peak memory down, so that its speed-up "
-        r"is partly due to the streaming, its memory saving is understated, and its energy comparison may be affected.}",
+        r"is partly due to the streaming, its memory saving is understated, and its energy comparison may be affected."
+        + _unstreamed_aurora() + "}",
         r"\end{table}"])
     (TABLES / "benchmark.tex").write_text(tex + "\n")
+    print("bf16 vs fp16, largest difference (%):", {k: round(100 * v, 1) for k, v in diff.items()})
+
+
+def _unstreamed_aurora() -> str:
+    """Footnote sentence on Aurora without weight streaming, from data/results/benchmark_rtx5090.json."""
+    import json
+    path = RESULTS / "benchmark_rtx5090.json"
+    if not path.exists():
+        return ""
+    a = json.loads(path.read_text())["aurora"]
+    r32, r16 = a["fp32"], a["fp16"]
+    return (rf" In an independent test on a 32\,GB RTX 5090, where Aurora fits in fp32 without streaming, fp16 was "
+            rf"{r32['s_per_step'] / r16['s_per_step']:.1f} times faster than fp32 ({r32['s_per_step']:.2f} against "
+            rf"{r16['s_per_step']:.2f}\,s per step), with peak memory {r32['peak_gb']:.1f} against {r16['peak_gb']:.1f}\,GB "
+            rf"and energy per forecast {r32['kj_per_10_days'] / r16['kj_per_10_days']:.1f} times lower.")
 
 
 def _sensitivity(model: str, exp: str, lead: int = 24) -> dict | None:
@@ -835,7 +821,6 @@ def main() -> None:
     FIGURES.mkdir(exist_ok=True)
     fp32_skill("global")
     model_skill("global")
-    model_skill("uk_europe")
     relative_change("fp16", "global", "rmse", ylim=(-2, 2))
     relative_change("fp16", "global", "mae", ylim=(-2, 2))
     departure_ratio("fp16", "global")
@@ -843,7 +828,6 @@ def main() -> None:
     power_table("fp16")
     eightbit_table()
     bf16_table()
-    whole_model_figure()
     lead_time_figure("fp16", "global")
     missing = [f"{m}_{t}" for m in MODELS for t in ("fp32", "fp16")
                if not (RESULTS / "regional" / f"{m}_{t}.npz").exists()]

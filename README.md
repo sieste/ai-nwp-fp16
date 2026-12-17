@@ -1,10 +1,11 @@
 # Half-precision inference of AI weather prediction models
 
 Code and paper for *Half-precision inference of AI weather prediction
-models: negligible loss of skill at a fraction of the cost* (Siegert, 2026).
+models: negligible loss of skill at a fraction of the cost* (Siegert, 2026),
+preprint [arXiv:2611.09573](https://arxiv.org/abs/2611.09573).
 
-Archived at Zenodo: code [doi:10.5281/zenodo.24010291](https://doi.org/10.5281/zenodo.24010291),
-results [doi:10.5281/zenodo.23887144](https://doi.org/10.5281/zenodo.23887144).
+Archived at Zenodo: code [doi:10.5281/zenodo.25329770](https://doi.org/10.5281/zenodo.25329770),
+results [doi:10.5281/zenodo.25329775](https://doi.org/10.5281/zenodo.25329775).
 
 Five publicly available AI weather models -- Aurora (deterministic and
 ensemble checkpoints), Pangu-Weather, FourCastNet, SFNO and FastNet -- are run
@@ -19,8 +20,7 @@ state kept in fp32, and verified against ERA5.
 | `nwpprec/` | the Python package behind the paper's forecasts, experiments, figures and tables (see `nwpprec/README.md`) |
 | `envs/` | the exact software environments, and how to install them |
 | `tests/` | unit tests of the package (`pytest tests`) |
-| `tex/` | the paper's LaTeX source and tables |
-| `figures/` | the paper's figures |
+| `tex/` | the paper's LaTeX source, tables and figures (`tex/figures/`) |
 | `data/` | FastNet's static input fields, which are no longer downloadable |
 
 Results (scores and the other numbers behind the figures and tables) are
@@ -86,6 +86,9 @@ ERA5 and the model checkpoints, and a Copernicus Climate Data Store account
        .venv/bin/python -m nwpprec.plots
        make -C tex
 
+   The paper uses the American Meteorological Society's LaTeX class
+   (included in `tex/`), which needs the `newtx` fonts of a full TeX Live.
+
 Data and checkpoints can be kept outside the repository by setting
 `NWPPREC_DATA` and `NWPPREC_CHECKPOINTS`.
 
@@ -93,13 +96,13 @@ Data and checkpoints can be kept outside the repository by setting
 
 The scores, sensitivity, headroom, storm, benchmark and location results
 behind the paper's figures and tables are archived at Zenodo:
-[doi:10.5281/zenodo.23887144](https://doi.org/10.5281/zenodo.23887144). Unpacked into `data/results/`, they let `nwpprec.plots` redraw the
+[doi:10.5281/zenodo.25329775](https://doi.org/10.5281/zenodo.25329775). Unpacked into `data/results/`, they let `nwpprec.plots` redraw the
 figures and tables without rerunning the forecasts (except the maps, bands
 and spectra, which need the regional statistics of step 4).
 
 ## Licence
 
-Code: MIT (`LICENSE`). Paper (`tex/`, `figures/`): CC BY 4.0. The
+Code: MIT (`LICENSE`). Paper (`tex/`): CC BY 4.0, except AMS's LaTeX class files (LPPL). The
 exception is the FastNet adapter, `nwpprec/models/fastnet/`,
 which is AGPL-3.0 because it imports the Met Office's AGPL-licensed
 inference code; see `NOTICE`, which also lists the terms of the model

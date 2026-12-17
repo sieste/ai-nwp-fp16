@@ -1,7 +1,7 @@
 \begin{table}[tbp]
 \centering
 \small
-\caption{Inference cost on one RTX 5080: mean time per model step (first step of each forecast untimed, at least 60\,s of timed steps; FourCastNet, FastNet, SFNO and Aurora step 6\,h, Pangu-Weather 24\,h), speed-up over fp32, time for a 10-day forecast, peak allocated GPU memory, and energy for a 10-day forecast (mean GPU power within the timed steps, sampled every 50\,ms, times their duration). fp16: network in fp16, state in fp32. With the network in bf16 instead, time per step, peak memory and energy differ from fp16 by at most 2\%, 1\% and 3.4\%.}
+\caption{Inference cost: mean time per model step (first step of each forecast excluded, at least 60\,s of timed steps; FourCastNet, FastNet, SFNO and Aurora step 6\,h, Pangu-Weather 24\,h), speed-up over fp32, time for a 10-day forecast, peak allocated GPU memory, and energy for a 10-day forecast (mean GPU power within the timed steps, sampled every 50\,ms, times their duration). fp16: network in fp16, state in fp32.}
 \label{tab:benchmark}
 \begin{tabular}{llrrrrr}
 \toprule
@@ -23,5 +23,5 @@ Aurora$^\dagger$ & fp32 & 5.378 & 1.0 & 215 & 14.3 & 18.27 \\
  & fp16 & 1.517 & 3.5 & 61 & 11.6 & 5.50 \\
 \bottomrule
 \end{tabular}\\[2pt]
-{\scriptsize $^\dagger$~In fp32, Aurora fits in 16\,GB only with its backbone weights streamed from CPU memory one block at a time. This slows its fp32 runs and keeps their peak memory down, so that its speed-up is partly due to the streaming, its memory saving is understated, and its energy comparison may be affected.}
+{\scriptsize $^\dagger$~In fp32, Aurora fits in 16\,GB only with its backbone weights streamed from CPU memory one block at a time. This slows its fp32 runs and keeps their peak memory down, so that its speed-up is partly due to the streaming, its memory saving is understated, and its energy comparison may be affected. In an independent test on a 32\,GB RTX 5090, where Aurora fits in fp32 without streaming, fp16 was 2.9 times faster than fp32 (2.31 against 0.79\,s per step), with peak memory 19.2 against 11.6\,GB and energy per forecast 2.9 times lower.}
 \end{table}

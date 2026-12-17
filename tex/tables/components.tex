@@ -1,7 +1,7 @@
 \begin{table}[htbp]
 \centering
 \small
-\caption{Components per model, in forward-pass order, with parameter counts and share of the model total. Repeated identical blocks are grouped. ``Other'': parameters outside every component, which stay fp32 in the one-at-a-time experiments (\S\ref{sec:methods-tier2}) (FourCastNet: its learned positional embedding; Aurora: backbone time/noise MLPs and context-downsampling layers; SFNO: the $1\times1$ convolution on its residual path). SFNO's complex filter weights are counted once each.}
+\caption{Components per model, in forward-pass order, with parameter counts and share of the model total. Repeated identical blocks are grouped. ``Other'': parameters outside every component, which stay fp32 in the one-at-a-time experiments (section~\ref{sec:methods-tier2}) (FourCastNet: its learned positional embedding; Aurora: backbone time/noise MLPs and context-downsampling layers; SFNO: the $1\times1$ convolution on its residual path). SFNO's complex filter weights are counted once each.}
 \label{tab:components}
 \begin{tabular}{llrr}
 \toprule

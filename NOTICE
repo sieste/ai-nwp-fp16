@@ -1,6 +1,6 @@
 Licences in this repository
 
-Code: Copyright (c) 2026 University of Exeter. Paper (tex/, figures/):
+Code: Copyright (c) 2026 University of Exeter. Paper (tex/):
 Copyright (c) 2026 Stefan Siegert.
 
 Everything in this repository is licensed under the MIT licence (LICENSE),
@@ -16,9 +16,15 @@ except:
                             for that code; this does not extend to the rest of
                             the repository.
 
-  tex/, figures/            The paper's text, tables and figures: Creative
+  tex/                      The paper's text, tables and figures: Creative
                             Commons Attribution 4.0 International (CC BY 4.0),
-                            https://creativecommons.org/licenses/by/4.0/.
+                            https://creativecommons.org/licenses/by/4.0/,
+                            except the AMS class files below.
+
+  tex/ametsocV6.1.cls,      The American Meteorological Society's LaTeX class
+  tex/ametsocV6.bst         and bibliography style (version 6.1), copyright
+                            American Meteorological Society, under the LaTeX
+                            Project Public License 1.3, unmodified.
 
 Third-party code and model weights are not included; they are installed or
 downloaded under their own terms (as stated by their releases):

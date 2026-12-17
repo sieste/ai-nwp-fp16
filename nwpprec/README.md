@@ -67,7 +67,7 @@ with the model's environment (above). For each model:
 
 | model | step | grid | weights | also needs |
 |---|---|---|---|---|
-| `aurora` | 6 h | 720 x 1440 (no south pole row) | `download checkpoints` | the state 6 h before the initial time (fetched by `download era5 --init`); in fp32, weight streaming to fit 16 GB (automatic) |
+| `aurora` | 6 h | 720 x 1440 (no south pole row) | `download checkpoints` | the state 6 h before the initial time (fetched by `download era5 --init`); in fp32 on a GPU with less than 24 GB, weight streaming (automatic) |
 | `aurora_ens` | 6 h | 720 x 1440 | `download checkpoints` | as `aurora`; one member per `--seed` |
 | `pangu` | 24 h | 721 x 1440 | `download checkpoints` | `third_party/pangu-pytorch` (`../envs/README.md`) |
 | `fourcastnet` | 6 h | 720 x 1440 (no south pole row) | on first load | ERA5 relative humidity (fetched by `download era5 --init`) |

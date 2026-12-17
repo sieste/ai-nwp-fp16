@@ -72,6 +72,9 @@ def _chunk_decoder(model) -> None:
     ff.forward, attn.forward = ff_chunked, attn_chunked
 
 
+STREAM_BELOW_BYTES = 24e9  # fp32 needs about 19 GB without streaming
+
+
 def _stream_backbone(model, device) -> None:
     def to_gpu(block, args):
         block.to(device)
@@ -108,7 +111,10 @@ def load(precision: str, device: str = "cuda", variant: str = "deterministic", c
     model.load_checkpoint_local(str(CHECKPOINTS / checkpoint))
     model.eval()
     if precision == "fp32" or components_ is not None:
-        _stream_backbone(model, device)
+        if torch.cuda.get_device_properties(device).total_memory < STREAM_BELOW_BYTES:
+            _stream_backbone(model, device)
+        else:
+            model.to(device)
         _chunk_decoder(model)
         if components_ is not None:
             for name, module in components(model).items():
